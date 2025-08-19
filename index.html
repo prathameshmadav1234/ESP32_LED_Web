@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32 LED Control</title>
+  <script type="module">
+    // Import Firebase SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // 🔹 Replace with YOUR Firebase config from console
+    const firebaseConfig = {
+      apiKey: "AIzaSyCLAKW51iGzR68EL-ZPWxraFz-NTdNJPqM",
+      authDomain: "esp32ledcontrol-c0d28.firebaseapp.com",
+      databaseURL: "https://esp32ledcontrol-c0d28-default-rtdb.firebaseio.com/",
+      projectId: "esp32ledcontrol-c0d28",
+      storageBucket: "esp32ledcontrol-c0d28.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef123456"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const ledRef = ref(database, "led/state");
+
+    // Function to set LED
+    function setLedState(state) {
+      set(ledRef, state);
+    }
+
+    // Update UI when database changes
+    onValue(ledRef, (snapshot) => {
+      const state = snapshot.val();
+      const status = document.getElementById("ledStatus");
+      const toggle = document.getElementById("ledToggle");
+
+      if (state === 1) {
+        status.textContent = "LED is ON 💡";
+        toggle.checked = true;
+      } else {
+        status.textContent = "LED is OFF ❌";
+        toggle.checked = false;
+      }
+    });
+
+    // Expose to HTML
+    window.toggleLed = (checkbox) => {
+      if (checkbox.checked) {
+        setLedState(1);
+      } else {
+        setLedState(0);
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background: #f4f6f9;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+    .switch input { display: none; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px; width: 26px;
+      left: 4px; bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+  </style>
+</head>
+<body>
+  <h1>ESP32 LED Control</h1>
+  <p id="ledStatus">Loading...</p>
+
+  <label class="switch">
+    <input type="checkbox" id="ledToggle" onchange="toggleLed(this)">
+    <span class="slider"></span>
+  </label>
+</body>
+</html>
